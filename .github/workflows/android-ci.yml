@@ -1,0 +1,79 @@
+name: Build FigCraft Mobile Android APK
+
+on:
+  push:
+    branches: [main, mobile-android]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  ANDROID_ABI: arm64-v8a
+  ANDROID_MIN_API: 26
+
+jobs:
+  build-android:
+    name: Rust L6 Bridge (UniFFI) + Compose M3E APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify workspace wiring
+        run: python3 scripts/apply_upstream_wiring.py .
+
+      - name: Install Rust 1.95 + Android target
+        uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Cargo registry & build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: figcraft-mobile-arm64
+
+      - name: Verify FigCraft crate layering (cargo xtask layers)
+        run: cargo xtask layers
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK 27 & cargo-ndk
+        run: |
+          sdkmanager "ndk;27.2.12479018" "platforms;android-36" "build-tools;36.0.0"
+          echo "ANDROID_NDK_HOME=${ANDROID_SDK_ROOT}/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          cargo install cargo-ndk --locked
+
+      - name: Cross-compile libfigcraft_bridge_mobile.so (arm64-v8a)
+        run: |
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          cargo ndk             -t arm64-v8a             -p ${ANDROID_MIN_API}             -o android/app/src/main/jniLibs             build -p figcraft-bridge-mobile --release
+
+      - name: Generate Kotlin UniFFI bindings
+        run: |
+          mkdir -p android/app/src/main/java
+          cargo run -p figcraft-bridge-mobile --features bindgen-cli --bin uniffi-bindgen --             generate             --library android/app/src/main/jniLibs/arm64-v8a/libfigcraft_bridge_mobile.so             --language kotlin             --out-dir android/app/src/main/java
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+
+      - name: Assemble Android Debug APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK artifact (Pixel 8a arm64-v8a)
+        uses: actions/upload-artifact@v4
+        with:
+          name: figcraft-mobile-arm64-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14

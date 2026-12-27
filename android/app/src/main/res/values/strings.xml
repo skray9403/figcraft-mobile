@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">FigCraft Mobile</string>
+    <string name="tab_insert">Insert</string>
+    <string name="tab_sketch">Sketch</string>
+    <string name="tab_layers">Layers</string>
+    <string name="tab_inspect">Inspect</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_reset_zoom">Reset zoom</string>
+    <string name="action_toggle_theme">Toggle canvas theme</string>
+    <string name="action_delete">Delete layer</string>
+    <string name="sketch_hint">Draw a box (Card), wide pill (Button), circle (Avatar), or squiggle (Text)</string>
+</resources>
