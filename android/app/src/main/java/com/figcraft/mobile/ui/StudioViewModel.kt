@@ -62,16 +62,16 @@ class StudioViewModel : ViewModel() {
             }
             is StudioEvent.ToggleLayerVisibility -> runEngine { s ->
                 val vis = !event.currentlyVisible
-                s.runCommand("node.set", "{"ids":[${event.nodeId}],"visible":$vis}")
+                s.runCommand("node.set", """{"ids":[${event.nodeId}],"visible":$vis}""")
             }
             is StudioEvent.UpdateCornerRadius -> runEngine { s ->
-                s.updateSelectedProps("{"cornerRadius":${event.radius}}")
+                s.updateSelectedProps("""{"cornerRadius":${event.radius}}""")
             }
             is StudioEvent.UpdateOpacity -> runEngine { s ->
-                s.updateSelectedProps("{"opacity":${event.opacity}}")
+                s.updateSelectedProps("""{"opacity":${event.opacity}}""")
             }
             is StudioEvent.UpdateFillColor -> runEngine { s ->
-                s.updateSelectedProps("{"fill":"${event.hex}"}")
+                s.updateSelectedProps("""{"fill":"${event.hex}"}""")
             }
             StudioEvent.Undo -> runEngine(toast = "Undone") { it.undo() }
             StudioEvent.Redo -> runEngine(toast = "Redone") { it.redo() }
