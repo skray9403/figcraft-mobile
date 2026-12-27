@@ -884,12 +884,12 @@ fn collect_layers(
     };
     let origin = node.transform.translation();
     let kind_label = match &node.kind {
-        NodeKind::Frame { .. } => "Frame",
+        NodeKind::Frame => "Frame",
         NodeKind::Rectangle => "Rectangle",
         NodeKind::Ellipse { .. } => "Ellipse",
         NodeKind::Text(_) => "Text",
         NodeKind::Group => "Group",
-        NodeKind::Vector(_) => "Vector",
+        NodeKind::Vector { .. } => "Vector",
         NodeKind::Section { .. } => "Section",
         NodeKind::Component { .. } => "Component",
         NodeKind::Instance { .. } => "Instance",
@@ -913,7 +913,7 @@ fn collect_layers(
         y: origin.y,
         width: node.width,
         height: node.height,
-        corner_radius: node.corners.tl,
+        corner_radius: node.corners.radii[0],
         opacity: node.opacity,
     });
 
